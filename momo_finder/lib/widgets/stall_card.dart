@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:provider/provider.dart';
 import '../core/theme/app_colors.dart';
+import '../data/app_state.dart';
 import '../models/stall.dart';
 
 class StallCard extends StatelessWidget {
@@ -17,6 +19,9 @@ class StallCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final appState = context.watch<AppState>();
+    final isFav = appState.isFavorite(stall.id);
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -52,7 +57,8 @@ class StallCard extends StatelessWidget {
                   width: 80,
                   height: 80,
                   color: AppColors.slate100,
-                  child: const Icon(Icons.restaurant, color: AppColors.slate400),
+                  child:
+                      const Icon(Icons.restaurant, color: AppColors.slate400),
                 ),
               ),
             ),
@@ -127,8 +133,8 @@ class StallCard extends StatelessWidget {
             GestureDetector(
               onTap: onFavoriteTap,
               child: Icon(
-                stall.isFavorite ? Icons.favorite : Icons.favorite_border,
-                color: AppColors.primary,
+                isFav ? Icons.favorite : Icons.favorite_border,
+                color: isFav ? AppColors.primary : AppColors.slate400,
                 size: 22,
               ),
             ),

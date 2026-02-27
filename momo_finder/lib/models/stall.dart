@@ -34,4 +34,42 @@ class Stall {
     this.latitude,
     this.longitude,
   });
+
+  Stall copyWith({
+    String? id,
+    String? name,
+    String? description,
+    String? imageUrl,
+    double? rating,
+    int? reviewCount,
+    String? distance,
+    String? priceRange,
+    List<String>? cuisineTags,
+    bool? isOpen,
+    String? address,
+    String? openingHours,
+    String? badge,
+    bool? isFavorite,
+    double? latitude,
+    double? longitude,
+  }) {
+    return Stall(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      imageUrl: imageUrl ?? this.imageUrl,
+      rating: rating ?? this.rating,
+      reviewCount: reviewCount ?? this.reviewCount,
+      distance: distance ?? this.distance,
+      priceRange: priceRange ?? this.priceRange,
+      cuisineTags: cuisineTags ?? this.cuisineTags,
+      isOpen: isOpen ?? this.isOpen,
+      address: address ?? this.address,
+      openingHours: openingHours ?? this.openingHours,
+      badge: badge ?? this.badge,
+      isFavorite: isFavorite ?? this.isFavorite,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+    );
+  }
 }

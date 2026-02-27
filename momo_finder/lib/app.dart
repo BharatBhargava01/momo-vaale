@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'core/theme/app_theme.dart';
+import 'models/stall.dart';
 import 'screens/main_shell.dart';
 import 'screens/submit_stall_screen.dart';
 import 'screens/stall_details_screen.dart';
@@ -14,10 +15,26 @@ class MomoFinderApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       initialRoute: '/',
-      routes: {
-        '/': (_) => const MainShell(),
-        '/submit-stall': (_) => const SubmitStallScreen(),
-        '/stall-details': (_) => const StallDetailsScreen(),
+      onGenerateRoute: (settings) {
+        switch (settings.name) {
+          case '/':
+            return MaterialPageRoute(
+              builder: (_) => const MainShell(),
+            );
+          case '/submit-stall':
+            return MaterialPageRoute(
+              builder: (_) => const SubmitStallScreen(),
+            );
+          case '/stall-details':
+            final stall = settings.arguments as Stall;
+            return MaterialPageRoute(
+              builder: (_) => StallDetailsScreen(stall: stall),
+            );
+          default:
+            return MaterialPageRoute(
+              builder: (_) => const MainShell(),
+            );
+        }
       },
     );
   }

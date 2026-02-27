@@ -1,26 +1,89 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../core/theme/app_colors.dart';
+import '../data/app_state.dart';
 import '../data/mock_data.dart';
 import '../models/menu_item.dart' as models;
 import '../models/review.dart';
+import '../models/stall.dart';
 
 class StallDetailsScreen extends StatelessWidget {
-  const StallDetailsScreen({super.key});
+  final Stall stall;
+
+  const StallDetailsScreen({super.key, required this.stall});
+
+  Future<void> _openDirections(BuildContext context) async {
+    if (stall.latitude != null && stall.longitude != null) {
+      final url = Uri.parse(
+          'https://www.google.com/maps/dir/?api=1&destination=${stall.latitude},${stall.longitude}');
+      if (await canLaunchUrl(url)) {
+        await launchUrl(url, mode: LaunchMode.externalApplication);
+      }
+    } else {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Location not available for this stall'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _callStall(BuildContext context) async {
+    final url = Uri.parse('tel:+919876543210');
+    if (await canLaunchUrl(url)) {
+      await launchUrl(url);
+    } else {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not open phone dialer'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final appState = context.watch<AppState>();
+    final isFav = appState.isFavorite(stall.id);
+
     return Scaffold(
       backgroundColor: AppColors.backgroundLight,
       appBar: AppBar(
         backgroundColor: AppColors.surfaceLight,
         surfaceTintColor: Colors.transparent,
-        leading:
-            IconButton(icon: const Icon(Icons.arrow_back), onPressed: () {}),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.pop(context),
+        ),
         title: const Text('Stall Details'),
         centerTitle: true,
         actions: [
-          IconButton(icon: const Icon(Icons.favorite_border), onPressed: () {}),
+          IconButton(
+            icon: Icon(
+              isFav ? Icons.favorite : Icons.favorite_border,
+              color: isFav ? AppColors.primary : null,
+            ),
+            onPressed: () {
+              appState.toggleFavorite(stall.id);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(appState.isFavorite(stall.id)
+                      ? 'Added to favorites ❤️'
+                      : 'Removed from favorites'),
+                  behavior: SnackBarBehavior.floating,
+                  duration: const Duration(seconds: 1),
+                ),
+              );
+            },
+          ),
         ],
       ),
       body: SingleChildScrollView(
@@ -39,7 +102,7 @@ class StallDetailsScreen extends StatelessWidget {
                     fit: StackFit.expand,
                     children: [
                       CachedNetworkImage(
-                        imageUrl: MockData.stallHeroImageUrl,
+                        imageUrl: stall.imageUrl,
                         fit: BoxFit.cover,
                       ),
                       Container(
@@ -70,17 +133,17 @@ class StallDetailsScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          "Mama's Spicy Momos",
-                          style: TextStyle(
+                        Text(
+                          stall.name,
+                          style: const TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                         const SizedBox(height: 4),
-                        const Text(
-                          'Street Food • 0.5 km away • Open Now',
-                          style: TextStyle(
+                        Text(
+                          '${stall.cuisineTags.join(" • ")} • ${stall.distance} • ${stall.isOpen ? "Open Now" : "Closed"}',
+                          style: const TextStyle(
                             fontSize: 13,
                             color: AppColors.textSecondary,
                           ),
@@ -97,12 +160,13 @@ class StallDetailsScreen extends StatelessWidget {
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: const [
-                        Icon(Icons.star, size: 14, color: Color(0xFF15803D)),
-                        SizedBox(width: 3),
+                      children: [
+                        const Icon(Icons.star,
+                            size: 14, color: Color(0xFF15803D)),
+                        const SizedBox(width: 3),
                         Text(
-                          '4.8',
-                          style: TextStyle(
+                          '${stall.rating}',
+                          style: const TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 12,
                             color: Color(0xFF15803D),
@@ -122,7 +186,7 @@ class StallDetailsScreen extends StatelessWidget {
                 children: [
                   Expanded(
                     child: ElevatedButton.icon(
-                      onPressed: () {},
+                      onPressed: () => _openDirections(context),
                       icon: const Icon(Icons.directions, size: 18),
                       label: const Text('Get Directions'),
                       style: ElevatedButton.styleFrom(
@@ -140,7 +204,7 @@ class StallDetailsScreen extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: OutlinedButton.icon(
-                      onPressed: () {},
+                      onPressed: () => _callStall(context),
                       icon:
                           Icon(Icons.call, color: AppColors.primary, size: 18),
                       label: const Text('Call Stall'),
@@ -179,7 +243,15 @@ class StallDetailsScreen extends StatelessWidget {
                     ),
                   ),
                   TextButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Full menu coming soon! 🍜'),
+                          behavior: SnackBarBehavior.floating,
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+                    },
                     child: const Text(
                       'See all',
                       style: TextStyle(
@@ -192,7 +264,20 @@ class StallDetailsScreen extends StatelessWidget {
                 ],
               ),
             ),
-            ...MockData.menuItems.map((item) => _MenuItemCard(item: item)),
+            ...MockData.menuItems.map((item) => _MenuItemCard(
+                  item: item,
+                  onAdd: () {
+                    appState.addToCart(item.id);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                            '${item.name} added to cart! (${appState.cartItemCount} items)'),
+                        behavior: SnackBarBehavior.floating,
+                        duration: const Duration(seconds: 1),
+                      ),
+                    );
+                  },
+                )),
 
             // ── Divider ──
             Container(
@@ -207,20 +292,21 @@ class StallDetailsScreen extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Reviews (120)',
-                    style: TextStyle(
+                  Text(
+                    'Reviews (${stall.reviewCount > 0 ? stall.reviewCount : 120})',
+                    style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   Row(
-                    children: const [
-                      Icon(Icons.star, color: AppColors.primary, size: 18),
-                      SizedBox(width: 4),
+                    children: [
+                      const Icon(Icons.star,
+                          color: AppColors.primary, size: 18),
+                      const SizedBox(width: 4),
                       Text(
-                        '4.8',
-                        style: TextStyle(fontWeight: FontWeight.w700),
+                        '${stall.rating}',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ],
                   ),
@@ -250,8 +336,9 @@ class StallDetailsScreen extends StatelessWidget {
 
 class _MenuItemCard extends StatelessWidget {
   final models.MenuItem item;
+  final VoidCallback? onAdd;
 
-  const _MenuItemCard({required this.item});
+  const _MenuItemCard({required this.item, this.onAdd});
 
   @override
   Widget build(BuildContext context) {
@@ -317,18 +404,25 @@ class _MenuItemCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 8),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: AppColors.slate100,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: const Text(
-                    'Add +',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
+                GestureDetector(
+                  onTap: onAdd,
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryLight,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: AppColors.primary.withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: const Text(
+                      'Add +',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary,
+                      ),
                     ),
                   ),
                 ),

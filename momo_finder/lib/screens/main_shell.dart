@@ -9,27 +9,34 @@ import 'profile_screen.dart';
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
 
+  // Global key so children can switch tabs
+  static final GlobalKey<MainShellState> shellKey = GlobalKey<MainShellState>();
+
   @override
-  State<MainShell> createState() => _MainShellState();
+  State<MainShell> createState() => MainShellState();
 }
 
-class _MainShellState extends State<MainShell> {
+class MainShellState extends State<MainShell> {
   int _currentIndex = 0;
 
-  final _screens = const [
-    HomeScreen(),
-    MapScreen(),
-    StallListScreen(),
-    FavoritesScreen(),
-    ProfileScreen(),
-  ];
+  void switchTab(int index) {
+    setState(() => _currentIndex = index);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final screens = [
+      HomeScreen(onSwitchTab: switchTab),
+      const MapScreen(),
+      const StallListScreen(),
+      const FavoritesScreen(),
+      ProfileScreen(onSwitchTab: switchTab),
+    ];
+
     return Scaffold(
       body: IndexedStack(
         index: _currentIndex,
-        children: _screens,
+        children: screens,
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
@@ -59,35 +66,35 @@ class _MainShellState extends State<MainShell> {
                   filledIcon: Icons.home,
                   label: 'Home',
                   isActive: _currentIndex == 0,
-                  onTap: () => setState(() => _currentIndex = 0),
+                  onTap: () => switchTab(0),
                 ),
                 _NavItem(
                   icon: Icons.map_outlined,
                   filledIcon: Icons.map,
                   label: 'Map',
                   isActive: _currentIndex == 1,
-                  onTap: () => setState(() => _currentIndex = 1),
+                  onTap: () => switchTab(1),
                 ),
                 _NavItem(
                   icon: Icons.storefront_outlined,
                   filledIcon: Icons.storefront,
                   label: 'Stall',
                   isActive: _currentIndex == 2,
-                  onTap: () => setState(() => _currentIndex = 2),
+                  onTap: () => switchTab(2),
                 ),
                 _NavItem(
                   icon: Icons.favorite_border,
                   filledIcon: Icons.favorite,
                   label: 'Favorites',
                   isActive: _currentIndex == 3,
-                  onTap: () => setState(() => _currentIndex = 3),
+                  onTap: () => switchTab(3),
                 ),
                 _NavItem(
                   icon: Icons.person_outline,
                   filledIcon: Icons.person,
                   label: 'Profile',
                   isActive: _currentIndex == 4,
-                  onTap: () => setState(() => _currentIndex = 4),
+                  onTap: () => switchTab(4),
                 ),
               ],
             ),
